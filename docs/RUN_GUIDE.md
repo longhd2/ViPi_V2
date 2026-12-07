@@ -42,18 +42,18 @@ cd $HOME/ViPi_V2
 $HOME/.env/bin/python Server/tools/test_voice.py
 ```
 
-## Tìm nhạc YouTube qua Groq
+## Tra cứu qua Groq
 
-Server dùng Browser Search của Groq để tìm video theo tên bài, ca sĩ và phiên bản trong câu lệnh phát nhạc hiện có. Phần truy vấn tìm nhạc được gửi dưới dạng văn bản. `yt-dlp` tiếp tục tải audio và tìm kiếm dự phòng khi Groq chưa được cấu hình, hết 5 giây hoặc không trả về liên kết YouTube hợp lệ.
+Khi câu nói không khớp Skill nào, ViPi có thể gửi văn bản nhận dạng cho Groq Browser Search và đọc câu trả lời bằng TTS. Có thể hỏi tự nhiên, ví dụ “Vì sao bầu trời có màu xanh?”. Các câu đã khớp Skill tiếp tục chạy theo luồng hiện tại.
 
-Tiến trình Server nhận khóa qua biến môi trường `GROQ_API_KEY`. Hoặc thêm mục sau vào `Server/config/secrets.yaml` cục bộ, bên cạnh các mục đang dùng.
+Cấp `GROQ_API_KEY` trong môi trường của tiến trình Server hoặc thêm mục dưới đây vào `Server/config/secrets.yaml` cục bộ. Giữ các mục cấu hình khác đang dùng.
 
 ```yaml
 groq:
   api_key: "THAY_BANG_KHOA_GROQ"
 ```
 
-Ví dụ trên loa, nói “Mở bài hát Nơi Này Có Anh bản live của Sơn Tùng”.
+Nếu chưa có khóa, Groq lỗi hoặc quá 5 giây, ViPi dùng câu trả lời mặc định. Thử qua console bằng `$HOME/.env/bin/python Server/tools/test_voice.py "Vì sao bầu trời có màu xanh?"`.
 
 ## Web Admin
 

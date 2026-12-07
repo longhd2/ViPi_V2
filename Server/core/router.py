@@ -1,6 +1,8 @@
 import logging
 import time
 
+from understanding.engine import Intent
+
 log = logging.getLogger("ViPiV2.Router")
 
 
@@ -13,7 +15,7 @@ class Router:
        -> media.play deferred until after TTS
        -> individual responses preserved
 
-    NO LLM.
+    Use web search only when the plan has no local intent.
     """
 
     DEFERRED_INTENTS = {
@@ -23,10 +25,12 @@ class Router:
     def __init__(
         self,
         understanding,
-        registry
+        registry,
+        search=None,
     ):
         self.understanding = understanding
         self.registry = registry
+        self.search = search
 
     async def handle_text(
         self,
@@ -47,15 +51,19 @@ class Router:
         )
 
         if not plan.intents:
-            intent = self.understanding.match(
-                text,
-                ctx
+            reply = None
+            if self.search and plan.normalized:
+                reply = await self.search(plan.text.strip())
+            intent = (
+                Intent("search.groq", source="fallback")
+                if reply
+                else Intent("unknown", {"text": plan.normalized})
             )
 
             step = {
                 "intent": intent,
-                "ok": False,
-                "reply": "Tôi chưa hiểu yêu cầu đó.",
+                "ok": bool(reply),
+                "reply": reply or "Tôi chưa hiểu yêu cầu đó.",
                 "data": {},
                 "deferred": False,
             }
