@@ -15,7 +15,6 @@ ViPi V2 là hệ thống trợ lý giọng nói tiếng Việt gồm Server trun
 
 Nguyên tắc thiết kế:
 
-- Không sử dụng LLM.
 - Một câu nói được Understanding Engine phân tích một lần.
 - Intent được định tuyến trực tiếp tới Skill bằng chỉ mục trong RAM.
 - Skill tự động được phát hiện khi Server khởi động.
@@ -60,8 +59,6 @@ Skill Registry
        ↓
      ESP32
 ```
-
-ViPi V2 không sử dụng Ollama, Qwen, Gemini, OpenClaw hoặc LLM fallback.
 
 Khi độ tin cậy thấp, ViPi ưu tiên hỏi lại thay vì đoán.
 
