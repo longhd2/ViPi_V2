@@ -1,6 +1,6 @@
 # 🎙️ ViPi V2
 
-**Trợ lý giọng nói tiếng Việt chạy cục bộ, theo kiến trúc Skill, hỗ trợ nhiều ESP32 và không sử dụng LLM**
+**Trợ lý giọng nói tiếng Việt chạy cục bộ, theo kiến trúc Skill, hỗ trợ nhiều ESP32, có thể tra cứu qua Groq khi không tìm thấy Skill phù hợp**
 
 **Phiên bản:** `2.0.1`  
 **Máy chủ:** Debian / Python  
@@ -60,7 +60,7 @@ Skill Registry
      ESP32
 ```
 
-Khi độ tin cậy thấp, ViPi ưu tiên hỏi lại thay vì đoán.
+Khi đã nhận diện Skill, ViPi chạy theo luồng hiện có. Nếu câu nói không khớp Skill nào, ViPi có thể [tra cứu qua Groq](docs/RUN_GUIDE.md#tra-cứu-qua-groq) để trả lời bằng giọng nói.
 
 ---
 

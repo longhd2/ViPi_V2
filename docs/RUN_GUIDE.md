@@ -42,6 +42,19 @@ cd $HOME/ViPi_V2
 $HOME/.env/bin/python Server/tools/test_voice.py
 ```
 
+## Tra cứu qua Groq
+
+Khi câu nói không khớp Skill nào, ViPi có thể gửi văn bản nhận dạng cho Groq Browser Search và đọc câu trả lời bằng TTS. Có thể hỏi tự nhiên, ví dụ “Vì sao bầu trời có màu xanh?”. Các câu đã khớp Skill tiếp tục chạy theo luồng hiện tại.
+
+Cấp `GROQ_API_KEY` trong môi trường của tiến trình Server hoặc thêm mục dưới đây vào `Server/config/secrets.yaml` cục bộ. Giữ các mục cấu hình khác đang dùng.
+
+```yaml
+groq:
+  api_key: "THAY_BANG_KHOA_GROQ"
+```
+
+Nếu chưa có khóa, Groq lỗi hoặc quá 5 giây, ViPi dùng câu trả lời mặc định. Thử qua console bằng `$HOME/.env/bin/python Server/tools/test_voice.py "Vì sao bầu trời có màu xanh?"`.
+
 ## Web Admin
 
 ```text

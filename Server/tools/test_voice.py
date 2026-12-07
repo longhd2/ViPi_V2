@@ -7,10 +7,7 @@ SERVER_DIR = Path(__file__).resolve().parent.parent
 if str(SERVER_DIR) not in sys.path:
     sys.path.insert(0, str(SERVER_DIR))
 
-from skills.registry import SkillRegistry
-from skills.loader import SkillLoader
-from understanding.engine import UnderstandingEngine
-from core.router import Router
+from main import build_app
 from core.context import ClientContext
 
 
@@ -21,12 +18,7 @@ async def main():
         print("LOI: Chua co cau test")
         return
 
-    registry = SkillRegistry()
-    loader = SkillLoader(registry)
-    loaded = loader.discover()
-
-    engine = UnderstandingEngine(registry.intent_specs)
-    router = Router(engine, registry)
+    router = build_app()
 
     ctx = ClientContext(
         device_id="vipi-test-console",
@@ -45,7 +37,8 @@ async def main():
     print("========================================")
     print("TEXT    :", text)
 
-    plan = engine.resolve(text, ctx)
+    routed = await router.handle_text(text, ctx)
+    plan = routed["plan"]
 
     print(
         "PLAN    :",
@@ -62,8 +55,7 @@ async def main():
             x.slots,
         )
 
-    routed = await router.handle_text(text, ctx)
-
+    print("ROUTED  :", routed["intent"].name)
     print("REPLIES :", routed.get("replies") or [])
     print("REPLY   :", routed.get("reply") or "")
     print("DATA    :", routed.get("data") or {})

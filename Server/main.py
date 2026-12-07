@@ -7,6 +7,7 @@ from understanding.engine import UnderstandingEngine
 from skills.registry import SkillRegistry
 from skills.loader import SkillLoader
 
+from services.groq_search import GroqSearch
 from stt.client import STTClient
 from network.runtime import Runtime
 
@@ -26,7 +27,8 @@ def build_app():
 
     return Router(
         engine,
-        registry
+        registry,
+        search=GroqSearch().search,
     )
 
 
@@ -48,7 +50,7 @@ async def main():
         " ViPi Server V2"
     )
     logging.info(
-        " NO LLM"
+        " LOCAL SKILLS / OPTIONAL GROQ SEARCH FALLBACK"
     )
     logging.info(
         " AUTO SKILL DISCOVERY"
