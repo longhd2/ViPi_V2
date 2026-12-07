@@ -5,8 +5,6 @@ import platform
 import subprocess
 from pathlib import Path
 
-from config.secrets import get_groq_api_key
-
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = SERVER_DIR.parent
@@ -61,5 +59,5 @@ def get_build_info():
         "python": platform.python_version(),
         "git_commit": commit or build.get("git_commit", "N/A"),
         "git_dirty": dirty,
-        "no_llm": not bool(get_groq_api_key()),
+        "no_llm": True,
     }

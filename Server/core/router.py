@@ -1,9 +1,5 @@
 import logging
-import re
 import time
-
-from understanding.engine import Intent, IntentPlan
-from understanding.normalize import normalize
 
 log = logging.getLogger("ViPiV2.Router")
 
@@ -17,10 +13,8 @@ class Router:
        -> media.play deferred until after TTS
        -> individual responses preserved
 
-    Explicit Groq requests are routed directly to the chat skill.
+    NO LLM.
     """
-
-    GROQ_PREFIX = re.compile(r"^hỏi\s+(?:ai|groq)\b[\s:,.!?;–—-]*", re.IGNORECASE)
 
     DEFERRED_INTENTS = {
         "media.play",
@@ -41,26 +35,10 @@ class Router:
     ):
         # VIPI_PERF_ROUTER_V1
         _perf_understanding_t0 = time.perf_counter()
-        spoken = text.strip()
-        groq_prefix = self.GROQ_PREFIX.match(spoken)
-        if groq_prefix and self.registry.get("chat.groq") is not None:
-            plan = IntentPlan(
-                text=text,
-                normalized=normalize(text),
-                intents=[
-                    Intent(
-                        name="chat.groq",
-                        slots={"question": spoken[groq_prefix.end():]},
-                        confidence=1.0,
-                        skill="groq_chat",
-                        order=1,
-                        source="explicit_prefix",
-                        span=(0, len(spoken)),
-                    )
-                ],
-            )
-        else:
-            plan = self.understanding.resolve(text, ctx)
+        plan = self.understanding.resolve(
+            text,
+            ctx
+        )
         _perf_understanding_ms = (time.perf_counter() - _perf_understanding_t0) * 1000.0
         log.info(
             "PERF UNDERSTANDING %.1fms intents=%d",

@@ -42,24 +42,18 @@ cd $HOME/ViPi_V2
 $HOME/.env/bin/python Server/tools/test_voice.py
 ```
 
-## Hỏi đáp qua Groq
+## Tìm nhạc YouTube qua Groq
 
-Thêm mục sau vào tệp cục bộ `Server/config/secrets.yaml` và giữ nguyên các mục đang dùng.
+Server dùng Browser Search của Groq để tìm video theo tên bài, ca sĩ và phiên bản trong câu lệnh phát nhạc hiện có. Phần truy vấn tìm nhạc được gửi dưới dạng văn bản. `yt-dlp` tiếp tục tải audio và tìm kiếm dự phòng khi Groq chưa được cấu hình, hết 5 giây hoặc không trả về liên kết YouTube hợp lệ.
+
+Tiến trình Server nhận khóa qua biến môi trường `GROQ_API_KEY`. Hoặc thêm mục sau vào `Server/config/secrets.yaml` cục bộ, bên cạnh các mục đang dùng.
 
 ```yaml
 groq:
   api_key: "THAY_BANG_KHOA_GROQ"
 ```
 
-Giữ tệp ngoài Git, đặt quyền `chmod 600 Server/config/secrets.yaml` và khởi động lại tiến trình ViPi nếu vừa thay đổi biến môi trường. Có thể cấp khóa bằng biến môi trường `GROQ_API_KEY` cho tiến trình Server. Biến này được ưu tiên hơn tệp. Mặc định dùng `openai/gpt-oss-20b`. Đặt `GROQ_MODEL` trong môi trường Server để chọn model khác.
-
-Trên loa, nói “Hỏi AI, vì sao trời mưa?” hoặc “Hỏi Groq, giải thích hiệu ứng nhà kính”. ViPi gửi phần văn bản sau cụm gọi tới Groq, rồi đọc câu trả lời qua TTS. Lệnh Skill thông thường tiếp tục đi qua Understanding Engine. Tính năng hỏi đáp cần kết nối Internet và khóa hợp lệ.
-
-Kiểm tra trên máy chủ:
-
-```bash
-$HOME/.env/bin/python Server/tools/test_voice.py "Hỏi AI, vì sao trời mưa?"
-```
+Ví dụ trên loa, nói “Mở bài hát Nơi Này Có Anh bản live của Sơn Tùng”.
 
 ## Web Admin
 

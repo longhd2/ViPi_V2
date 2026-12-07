@@ -1,11 +1,30 @@
 import asyncio
 import logging
+import re
 import secrets
 import socket
 from pathlib import Path
 from urllib.parse import urlencode
 
+import httpx
+
+from config.secrets import get_groq_api_key
+
 log = logging.getLogger("ViPiV2.Media")
+
+GROQ_SEARCH_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_SEARCH_TIMEOUT = 5.0
+YOUTUBE_WATCH_URL = re.compile(
+    r"https://(?:www\.|m\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"
+)
+GROQ_SEARCH_PROMPT = (
+    "Find the YouTube video for the music request on the web. "
+    "Interpret Vietnamese speech transcription and correct obvious recognition errors. "
+    "Honor the requested title, artist and version (live, cover, remix, karaoke). "
+    "Prefer the official artist or label upload when the request leaves the version open. "
+    "Return a single YouTube watch URL on the final line, with no extra parameters. "
+    "If you cannot verify the video in the search results, return NONE. Never invent a video ID."
+)
 
 
 class MediaProxy:
@@ -195,6 +214,14 @@ class MediaManager:
     async def search(self, query):
         log.info('MEDIA SEARCH "%s"', query)
 
+        api_key = get_groq_api_key()
+        if api_key:
+            url = await self._search_groq(query, api_key)
+            if url:
+                log.info("MEDIA SEARCH Groq result %s", url)
+                return url
+            log.info("MEDIA SEARCH falling back to yt-dlp")
+
         p = await asyncio.create_subprocess_exec(
             self.ytdlp,
             "--quiet",
@@ -234,6 +261,53 @@ class MediaManager:
         )
 
         return urls[0]
+
+    async def _search_groq(self, query, api_key):
+        payload = {
+            "model": "openai/gpt-oss-20b",
+            "messages": [
+                {"role": "system", "content": GROQ_SEARCH_PROMPT},
+                {"role": "user", "content": query},
+            ],
+            "tools": [{"type": "browser_search"}],
+            "tool_choice": "required",
+            "reasoning_effort": "low",
+            "max_completion_tokens": 2048,
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=GROQ_SEARCH_TIMEOUT) as client:
+                response = await asyncio.wait_for(
+                    client.post(
+                        GROQ_SEARCH_URL,
+                        headers={"Authorization": f"Bearer {api_key}"},
+                        json=payload,
+                    ),
+                    timeout=GROQ_SEARCH_TIMEOUT,
+                )
+            response.raise_for_status()
+            content = response.json()["choices"][0]["message"]["content"]
+        except httpx.HTTPStatusError as exc:
+            log.info("MEDIA SEARCH Groq HTTP %d", exc.response.status_code)
+            return None
+        except (
+            httpx.HTTPError,
+            asyncio.TimeoutError,
+            ValueError,
+            TypeError,
+            IndexError,
+            KeyError,
+        ) as exc:
+            log.info("MEDIA SEARCH Groq failed (%s)", type(exc).__name__)
+            return None
+
+        if not isinstance(content, str) or not content.strip():
+            return None
+
+        match = YOUTUBE_WATCH_URL.fullmatch(content.strip().splitlines()[-1].strip())
+        if match:
+            return f"https://www.youtube.com/watch?v={match.group(1)}"
+        return None
 
     async def download(self, url):
         template = str(
