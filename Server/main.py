@@ -48,7 +48,7 @@ async def main():
         " ViPi Server V2"
     )
     logging.info(
-        " NO LLM"
+        " LOCAL SKILLS / OPTIONAL GROQ CHAT"
     )
     logging.info(
         " AUTO SKILL DISCOVERY"

@@ -1,11 +1,11 @@
 # 🎙️ ViPi V2
 
-**Trợ lý giọng nói tiếng Việt chạy cục bộ, theo kiến trúc Skill, hỗ trợ nhiều ESP32 và không sử dụng LLM**
+**Trợ lý giọng nói tiếng Việt chạy cục bộ, theo kiến trúc Skill, hỗ trợ nhiều ESP32 và có tùy chọn hỏi đáp qua Groq**
 
 **Phiên bản:** `2.0.1`  
 **Máy chủ:** Debian / Python  
 **Thiết bị:** ESP32-S3 / ESPHome  
-**Kho mã nguồn:** GitHub Private
+**Kho mã nguồn:** GitHub
 
 ---
 
@@ -15,7 +15,7 @@ ViPi V2 là hệ thống trợ lý giọng nói tiếng Việt gồm Server trun
 
 Nguyên tắc thiết kế:
 
-- Không sử dụng LLM.
+- Xử lý lệnh thiết bị bằng Skill. Hỏi đáp qua Groq là tính năng tùy chọn, gọi bằng “hỏi AI” hoặc “hỏi Groq”.
 - Một câu nói được Understanding Engine phân tích một lần.
 - Intent được định tuyến trực tiếp tới Skill bằng chỉ mục trong RAM.
 - Skill tự động được phát hiện khi Server khởi động.
@@ -61,7 +61,7 @@ Skill Registry
      ESP32
 ```
 
-ViPi V2 không sử dụng Ollama, Qwen, Gemini, OpenClaw hoặc LLM fallback.
+Khi cấu hình khóa API, câu mở đầu bằng “hỏi AI” hoặc “hỏi Groq” được chuyển tới Skill hỏi đáp. Xem [cấu hình Groq](docs/RUN_GUIDE.md#hỏi-đáp-qua-groq).
 
 Khi độ tin cậy thấp, ViPi ưu tiên hỏi lại thay vì đoán.
 

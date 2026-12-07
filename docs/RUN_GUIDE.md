@@ -42,6 +42,25 @@ cd $HOME/ViPi_V2
 $HOME/.env/bin/python Server/tools/test_voice.py
 ```
 
+## Hỏi đáp qua Groq
+
+Thêm mục sau vào tệp cục bộ `Server/config/secrets.yaml` và giữ nguyên các mục đang dùng.
+
+```yaml
+groq:
+  api_key: "THAY_BANG_KHOA_GROQ"
+```
+
+Giữ tệp ngoài Git, đặt quyền `chmod 600 Server/config/secrets.yaml` và khởi động lại tiến trình ViPi nếu vừa thay đổi biến môi trường. Có thể cấp khóa bằng biến môi trường `GROQ_API_KEY` cho tiến trình Server. Biến này được ưu tiên hơn tệp. Mặc định dùng `openai/gpt-oss-20b`. Đặt `GROQ_MODEL` trong môi trường Server để chọn model khác.
+
+Trên loa, nói “Hỏi AI, vì sao trời mưa?” hoặc “Hỏi Groq, giải thích hiệu ứng nhà kính”. ViPi gửi phần văn bản sau cụm gọi tới Groq, rồi đọc câu trả lời qua TTS. Lệnh Skill thông thường tiếp tục đi qua Understanding Engine. Tính năng hỏi đáp cần kết nối Internet và khóa hợp lệ.
+
+Kiểm tra trên máy chủ:
+
+```bash
+$HOME/.env/bin/python Server/tools/test_voice.py "Hỏi AI, vì sao trời mưa?"
+```
+
 ## Web Admin
 
 ```text

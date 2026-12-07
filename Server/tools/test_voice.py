@@ -45,7 +45,8 @@ async def main():
     print("========================================")
     print("TEXT    :", text)
 
-    plan = engine.resolve(text, ctx)
+    routed = await router.handle_text(text, ctx)
+    plan = routed["plan"]
 
     print(
         "PLAN    :",
@@ -61,8 +62,6 @@ async def main():
             "| slots =",
             x.slots,
         )
-
-    routed = await router.handle_text(text, ctx)
 
     print("REPLIES :", routed.get("replies") or [])
     print("REPLY   :", routed.get("reply") or "")

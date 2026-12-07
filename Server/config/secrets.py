@@ -80,3 +80,9 @@ class SecretManager:
 
 
 secret_manager = SecretManager()
+
+
+def get_groq_api_key():
+    return os.getenv("GROQ_API_KEY", "").strip() or str(
+        secret_manager.get("groq", "api_key") or ""
+    ).strip()
